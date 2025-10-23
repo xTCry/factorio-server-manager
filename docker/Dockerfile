@@ -1,9 +1,15 @@
 # Glibc is required for Factorio Server binaries to run
 FROM ubuntu
 
+ARG MANAGER_VERSION
 ENV FACTORIO_VERSION=stable \
-    MANAGER_VERSION=0.10.1 \
+    MANAGER_VERSION=${MANAGER_VERSION:-none} \
     RCON_PASS=""
+
+RUN if [ "$MANAGER_VERSION" = "none" ]; then \
+      export MANAGER_VERSION=$(curl -s https://api.github.com/repos/xTCry/factorio-server-manager/releases/latest | jq -r .tag_name); \
+    fi && \
+    echo "Manager version: $MANAGER_VERSION"
 
 VOLUME /opt/fsm-data /opt/factorio/saves /opt/factorio/mods /opt/factorio/config
 
